@@ -3,3 +3,12 @@ data
 .pixi/*
 !.pixi/config.toml
 **/__pycache__
+# editor / tooling
+.vscode/
+
+# run artifacts
+*.log
+*.bak
+*.bak_*
+sscp-dmigration.*
+test-*.png
