@@ -15,12 +15,24 @@ platforms = ["linux-64"]
 
 [tool.pixi.pypi-dependencies]
 surgemip = { path = ".", editable = true }
+ttide = {git = "https://github.com/guziy/ttide_py" }
+fstd2nc = {git = "https://github.com/neishm/fstd2nc", rev = "0.20260225.0"}
 
 [tool.pixi.tasks]
 twl = "ord_soumet scripts/submit.sh -jn surgemip-twl -cpus 200 -cm 500G -args ./run_all_twl.sh"
 surge = "ord_soumet scripts/submit.sh -jn surgemip-surge -cpus 200 -cm 500G -args ./run_all_surge.sh"
 tides = "ord_soumet scripts/submit.sh -jn surgemip-tides -mach ppp7 -cpus 200 -cm 500G -args ./run_all_tides.sh"
 surge_flt_lowfreq = "ord_soumet scripts/submit.sh -jn surgemip-surge-flt-lowfreq -cpus 200 -cm 500G -args ./run_all_filter_surge.sh"
+
+# plot-only tasks: assume the loadprogs outputs are already available
+twl-plot = "ord_soumet scripts/submit.sh -jn surgemip-twl-plot -cpus 200 -cm 500G -args ./run_plot_twl.sh"
+twl-2013-plot = "ord_soumet scripts/submit.sh -jn surgemip-twl-2013-plot -cpus 200 -cm 500G -args ./run_plot_twl_2013.sh"
+surge-plot = "ord_soumet scripts/submit.sh -jn surgemip-surge-plot -cpus 200 -cm 500G -args ./run_plot_surge.sh"
+tides-plot = "ord_soumet scripts/submit.sh -jn surgemip-tides-plot -mach ppp7 -cpus 200 -cm 500G -args ./run_plot_tides.sh"
+twl-no-google-plot = "ord_soumet scripts/submit.sh -jn surgemip-twl-no-google-plot -cpus 200 -cm 500G -args ./run_plot_twl_no_google.sh"
+tides-no-google-plot = "ord_soumet scripts/submit.sh -jn surgemip-tides-no-google-plot -mach ppp7 -cpus 200 -cm 500G -args ./run_plot_tides_no_google.sh"
+surge_flt_lowfreq-plot = "ord_soumet scripts/submit.sh -jn surgemip-surge-flt-lowfreq-plot -cpus 200 -cm 500G -args ./run_plot_surge_flt_lowfreq.sh"
+surge_daily_max-plot = "ord_soumet scripts/submit.sh -jn surgemip-surge-dailymax-plot -cpus 200 -cm 500G -args ./run_plot_surge_dailymax.sh"
 convert_gtsm = "ord_soumet scripts/submit_pyscript.sh -jn surgemip-convert-gtsm  -args ${PIXI_PROJECT_ROOT} src/loadprogs/tools/surgemip_convert_gtsm_nc_to_convention.py"
 convert_adcirc_cfsv2 = "ord_soumet scripts/submit_pyscript.sh -jn surgemip-convert-adcirc-cfsv2  -args ${PIXI_PROJECT_ROOT} src/loadprogs/tools/surgemip_convert_nc_to_convention_gen.py"
 convert_google_50km = "ord_soumet scripts/submit_pyscript.sh -jn surgemip-convert-google-50km  -args ${PIXI_PROJECT_ROOT} src/loadprogs/tools/surgemip_google_zarr_to_convention.py"

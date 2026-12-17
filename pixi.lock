@@ -282,6 +282,9 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.1-pyh5ded981_0.conda
       - pypi: ./
+      - pypi: git+https://github.com/guziy/ttide_py#b67154f84a09f53a0e06ab9556766170d79da847
+      - pypi: git+https://github.com/neishm/fstd2nc?rev=0.20260225.0#12f57d500e1f5ed02c0e8e49e10433b9fcab3e49
+      - pypi: https://files.pythonhosted.org/packages/44/fe/3bbab705f72450e52e95e3c612a8a4de4675311f2df17d703652bccc958a/cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   dev:
     channels:
     - url: https://conda.anaconda.org/conda-forge/
@@ -556,6 +559,9 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/zict-3.0.0-pyhd8ed1ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zipp-4.1.1-pyh5ded981_0.conda
       - pypi: ./
+      - pypi: git+https://github.com/guziy/ttide_py#b67154f84a09f53a0e06ab9556766170d79da847
+      - pypi: git+https://github.com/neishm/fstd2nc?rev=0.20260225.0#12f57d500e1f5ed02c0e8e49e10433b9fcab3e49
+      - pypi: https://files.pythonhosted.org/packages/44/fe/3bbab705f72450e52e95e3c612a8a4de4675311f2df17d703652bccc958a/cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
 packages:
 - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
   build_number: 20
@@ -5054,3 +5060,38 @@ packages:
 - pypi: ./
   name: surgemip
   requires_python: '>=3.11'
+- pypi: git+https://github.com/guziy/ttide_py#b67154f84a09f53a0e06ab9556766170d79da847
+  name: ttide
+  version: 0.3.5
+  requires_dist:
+  - numpy
+  - scipy
+  - cython
+  - pytest ; extra == 'dev'
+  - ruff ; extra == 'dev'
+  requires_python: '>=3.8'
+- pypi: git+https://github.com/neishm/fstd2nc?rev=0.20260225.0#12f57d500e1f5ed02c0e8e49e10433b9fcab3e49
+  name: fstd2nc
+  version: 0.20260225.0
+  requires_dist:
+  - numpy>=1.13.0,!=1.15.3
+  - netcdf4
+  - fstd2nc-deps>=0.20200304.0 ; sys_platform == 'win32'
+  - pandas ; extra == 'manyfiles'
+  - progress ; extra == 'manyfiles'
+  - xarray>=0.10.3 ; extra == 'array'
+  - dask ; extra == 'array'
+  - toolz ; extra == 'array'
+  - iris>=2.0 ; extra == 'iris'
+  - xarray>=0.10.3 ; extra == 'iris'
+  - dask ; extra == 'iris'
+  - toolz ; extra == 'iris'
+  - pygeode>=1.2.2 ; extra == 'pygeode'
+  - xarray>=0.10.3 ; extra == 'pygeode'
+  - dask ; extra == 'pygeode'
+  - toolz ; extra == 'pygeode'
+- pypi: https://files.pythonhosted.org/packages/44/fe/3bbab705f72450e52e95e3c612a8a4de4675311f2df17d703652bccc958a/cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  name: cython
+  version: 3.3.2
+  sha256: 0b2b865e94b0464bc3e1b4aeee4b9224b19727e26ba2b53c535eb6c9729c1822
+  requires_python: '>=3.9'
