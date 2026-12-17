@@ -50,7 +50,7 @@ with station index on the x axis use the order defined in `config/sorted_GESLA.c
     data/model/clean/hourly/netcdf/GTSM/twl/
     ```
 
-*   IHCantabria ERA5 (surge)
+*   IHCantabria (surge, GOS-Global NEMO-surge) and IHCantabria ADCIRC (surge)
 
     ```
     data/model/clean/hourly/netcdf/IHCantabria_ERA5_Reanalysis_GOS-Global/ssgh/

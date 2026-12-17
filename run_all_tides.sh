@@ -10,7 +10,7 @@ export EXP_ID=SURGEMIP_TIDES
 set -e
 
 echo "Checking if need to re-create tide files for surge_validation"
-python -u src/loadprogs/tools/dat_sub.py data/loadprogs/SURGEMIP_TWL \
+python -u src/loadprogs/tools/dat_sub.py data/loadprogs/SURGEMIP_TWL_from_CDF \
                                          data/loadprogs/SURGEMIP_SURGE \
                                          data/loadprogs/SURGEMIP_TIDES
 

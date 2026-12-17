@@ -11,7 +11,8 @@ set -e
 
 echo "Checking if need to re-create files for surge_validation"
 python -u src/loadprogs/tools/dat_filter.py data/loadprogs/SURGEMIP_SURGE \
-                                            data/loadprogs/SURGEMIP_FLT_LOWFREQ_SURGE
+                                            data/loadprogs/SURGEMIP_FLT_LOWFREQ_SURGE \
+                                            --exclude '*CFSv2*'
 
 
 log_file="surge_validation_${EXP_ID}.log"
