@@ -1,0 +1,143 @@
+SurgeMIP production runs
+========================
+
+Every run is submitted through ord_soumet, which wraps PBSPro. From the
+project root:
+
+    pixi run <task>
+
+Each task calls scripts/submit.sh, which wraps the run script, which ends in
+`python -u src/surge_validation/experiments/surgemip/<experiment>.py`. The
+experiments live in the surge_validation submodule, so a change to plotting or
+scoring behaviour is committed there first and then referenced by the parent.
+
+Resources are 200 cpus and 500G for every task. Walltime comes from the
+ord_soumet default (-t 21600, six hours); the plotting runs have finished in
+about an hour and a half, and much less when they reuse per-station plots.
+
+
+Production runs
+---------------
+
+Task                     Experiment file      Output label prefix
+-----------------------  -------------------  -------------------------------
+twl-plot                 twl.py               SURGEMIP_TWL_GLOBAL
+twl-no-google-plot       twl_no_google.py     SURGEMIP_TWL_GLOBAL_NO_GOOGLE
+surge-plot               surge.py             SURGEMIP_SURGE_GLOBAL
+surge_flt_lowfreq-plot   surge_flt_lowfreq.py SURGEMIP_FLT_LOWFREQ_SURGE
+surge_daily_max-plot     surge_daily_max.py   SURGEMIP_SURGE_DAILY_MAX_GLOBAL
+tides-plot               tide.py              SURGEMIP_TIDES_GLOBAL
+tides-no-google-plot     tide_no_google.py    SURGEMIP_TIDES_GLOBAL_NO_GOOGLE
+
+Full task names, as they appear in pyproject.toml:
+
+    twl-plot               ./run_plot_twl.sh
+    twl-no-google-plot     ./run_plot_twl_no_google.sh
+    surge-plot             ./run_plot_surge.sh
+    surge_flt_lowfreq-plot ./run_plot_surge_flt_lowfreq.sh
+    surge_daily_max-plot   ./run_plot_surge_dailymax.sh
+    tides-plot             ./run_plot_tides.sh
+    tides-no-google-plot   ./run_plot_tides_no_google.sh
+
+The three tide tasks pass -mach ppp7; the rest go to the default cell, ppp8.
+
+There are two different things called EXP_ID, and conflating them is an easy
+way to look in the wrong place. The one exported by the run script and the
+config file selects the *inputs*, data/loadprogs/<EXP_ID>/. The one that names
+the *outputs* is hardcoded near the bottom of each experiment module, and the
+output directory is
+
+    data/plots/surgemip/<module EXP_ID>_<start>_<end>_<version>
+
+so all of today's TWL output is in SURGEMIP_TWL_GLOBAL_2013010100_2018123100_V9
+while its inputs come from data/loadprogs/SURGEMIP_TWL_from_CDF/.
+
+The version suffix is hardcoded in each module too: V9 for twl,
+twl_no_google, surge and surge_daily_max; V3 for surge_flt_lowfreq; V2 for
+tide and tide_no_google. Bumping the version means editing that line in the
+submodule, not the run script.
+
+
+Non-production runs
+-------------------
+
+twl-2013-plot           twl_2013.py               SURGEMIP_TWL_GLOBAL
+                         output directory ends in _2013 rather than a version
+
+Kept for the single-year 2013 comparison: SURGEMIP_TWL_GLOBAL_2013010100_
+2013123100_2013. It is not part of the production set, and it still
+regenerates its per-station plots (overwrite_station_plots is True there,
+where the production experiments set it to False).
+
+
+What the plotting runs produce
+------------------------------
+
+Into data/plots/surgemip/<label>/:
+
+    map_scores_<score ids>.png          one figure per pair of scores
+    map_scores_vs_ref_<score ids>.png   the same, relative to the reference
+    map_best_model_<score id>.png       pie, winner map and per-station panel
+    *.stations.csv                      station index to station ID
+    annual_extremes_maps/               the same, for annual min and max
+    timeseries_b2b_/                    per-station back-to-back plots
+    spectra/                            per-station power spectra
+    tide-analysis/                      per-station constituent plots
+    txt_scores/scores.csv               the scores, cached between runs
+
+SCORE_IDS in maps/b2b_scores_scatter.py is split in two, which is why the map
+figures come in pairs: gamma2 with sigma, and rmse with mePmO.
+
+scores are only recomputed when calculate_scores is True, which is False for
+these experiments, so txt_scores/scores.csv is reused. Per-station plots are
+reused too, unless overwrite_station_plots is True. The summary maps are
+always redrawn.
+
+To redraw a single map figure without a cluster job, use the preview tool:
+
+    pixi run python src/surgemip/tools/preview_best_model_map.py \
+        --kind vs_ref --score-id rmse mePmO \
+        --out-dir data/plots/surgemip/SURGEMIP_TWL_GLOBAL_2013010100_2018123100_V9
+
+It reads txt_scores/scores.csv and caches station coordinates alongside it, so
+a styling change can be judged in about fifteen seconds. Its default
+coordinates path points at a home directory and needs overriding elsewhere.
+
+
+Checking on a run
+-----------------
+
+    jobctl status -c ppp8 -u olh001
+
+The job id is printed at submission. The run also appends to
+surge_validation_twl_<EXP_ID>.log in the project root.
+
+The log announces every station it walks through, whether or not it draws
+anything, so "b2b plots for ..." lines are not evidence of progress. Count the
+files instead:
+
+    find data/plots/surgemip/<label> -newermt '<submission time>' -type f | wc -l
+
+The maps appear only after the back-to-back pass has finished, since they are
+submitted to the process pool afterwards.
+
+
+Stopping a run
+--------------
+
+    jobctl delete -c ppp8 <jobid>
+
+There is no qdel or qstat on the login host, and ord_soumet only submits.
+Deleting mid-run can leave a partially written plot, and should_plot_station
+accepts any nonempty file, so check before relying on reuse:
+
+    pixi run python - <<'PY'
+    from pathlib import Path
+    from PIL import Image
+    for f in Path("<label directory>").rglob("*.png"):
+        try:
+            with Image.open(f) as im:
+                im.load()
+        except Exception as exc:
+            print(f, exc)
+    PY
