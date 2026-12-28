@@ -56,6 +56,7 @@ searoute = ">=1.6.0,<2"
 python-igraph = ">=1.0.0,<2"
 networkx = ">=3.7,<4"
 pip = ">=26.2.2,<27"
+pytest = ">=9.2.0,<10"
 
 
 [tool.pixi.feature.dev.dependencies]
