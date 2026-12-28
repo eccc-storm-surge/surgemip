@@ -1,6 +1,11 @@
 SurgeMIP production runs
 ========================
 
+The tasks below are **plotting** runs. They read the merged loadprogs output
+that an earlier full run produced, so they are only correct while the input
+data has not changed. See "When the data changes" before using them after a
+data update.
+
 Every run is submitted through ord_soumet, which wraps PBSPro. From the
 project root:
 
@@ -88,10 +93,40 @@ Into data/plots/surgemip/<label>/:
 SCORE_IDS in maps/b2b_scores_scatter.py is split in two, which is why the map
 figures come in pairs: gamma2 with sigma, and rmse with mePmO.
 
-scores are only recomputed when calculate_scores is True, which is False for
-these experiments, so txt_scores/scores.csv is reused. Per-station plots are
-reused too, unless overwrite_station_plots is True. The summary maps are
-always redrawn.
+scores are recomputed from the merged .dat files on every run. txt_scores/
+scores.csv is written, not read: nothing in the library consumes it, only the
+preview tool does. calculate_scores False skips the separate score-versus-lead-
+time plotting stage, not the scoring itself. Per-station plots are reused
+unless overwrite_station_plots is True. The summary maps are always redrawn.
+
+
+When the data changes
+---------------------
+
+A plotting run re-reads the merged .dat files, so it will pick up new data on
+its own. What it will not do is rebuild them. If the raw model output changed,
+run the full task first:
+
+    pixi run twl                 ./run_all_twl.sh
+    pixi run surge               ./run_all_surge.sh
+    pixi run tides               ./run_all_tides.sh
+    pixi run surge_flt_lowfreq   ./run_all_filter_surge.sh
+    pixi run cmd                 ./run_all_surge_dailymax.sh
+
+The full task runs loadprogs and merges the output; the plot task then reads
+it. run_plot_*.sh checks that the merged files exist and are nonempty, and
+exits with a message naming the full task if they are not, but it cannot tell
+whether they are current.
+
+Two caches go stale when the data changes, and both are silent:
+
+- Per-station plots. overwrite_station_plots is False in the production
+  experiments, so an existing plot is kept whatever its age. After a data
+  change, set it to True or delete timeseries_b2b_, spectra and tide-analysis.
+- The version suffix. The output directory is chosen by a hardcoded version in
+  each experiment module, so a run against changed data writes into the same
+  directory as the previous one and overwrites it in place. Bump the version if
+  you want to keep both.
 
 To redraw a single map figure without a cluster job, use the preview tool:
 
